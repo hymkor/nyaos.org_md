@@ -1,0 +1,86 @@
+<!DOCTYPE html><html><head>
+<link rel="stylesheet" href="./default.css" />
+</head><body>
+<div class="main markdown-body">
+<!-- source: e2845616465627 -->
+<!-- timestamp: 2015-09-23 13:21:12 -->
+<p><a href="index.html">FrontPage</a> <a href="IndexPage.html">Index</a> <a href="RecentPage.html">Recent</a></p>
+<h1>Unlimited Black Works</h1><h2 id="20150923-1710">20150923_1710</h2>
+<!-- source: 2303135303932333f513731303 -->
+<!-- timestamp: 2015-09-23 17:23:26 -->
+<h3 id="autohotkey%E8%A8%AD%E5%AE%9A%E3%83%A1%E3%83%A2">AutoHotKey設定メモ</h3>
+<ul>
+<li>Chrome , Thunderbird , OneNote , Skype では Emacs バインドのカーソル移動
+<ul>
+<li>検索(C-f)と全て選択(C-a)が使えないと不便なので「無変換-f」と「無変換-a」で代用</li>
+</ul>
+</li>
+<li>全てのアプリで「<a href="http://qiita.com/ebisu7/items/7c20180d0a3e1348883e">autohotkey+無変換でどこでもvimライク</a>」を採用
+<ul>
+<li>無変換バインドは既存のバインドと衝突しないので</li>
+</ul>
+</li>
+</ul>
+<p>スタートアップに</p>
+<pre><code>start &quot;AUTOHOTKEY&quot; &quot;%~dp0AutoHotKey.exe&quot; &quot;%~dp0xfer.txt&quot;
+</code></pre>
+<p>と書いたバッチファイルを登録。xfer.txt の内容は下記のとおり</p>
+<pre><code>###If WinActive(&quot;ahk_exe chrome.exe&quot;) or WinActive(&quot;ahk_exe thunderbird.exe&quot;) or WinActive(,&quot;OneNote&quot;) or WinActive(,&quot;Skype&quot;)
+^n::Send,{Down}
+^p::Send,{Up}
+^f::Send,{Right}
+^b::Send,{Left}
+^d::Send,{Del}
+^h::Send,{BackSpace}
+^m::Send,{Enter}
+^a::Send,{Home}
+^e::Send,{End}
+###IfWinActive 
+
+sc07B &amp; f::Send,^f
+sc07B &amp; a::Send,^a
+
+sc07B &amp; h::Send,{Blind}{Left}
+sc07B &amp; j::Send,{Blind}{Down}
+sc07B &amp; k::Send,{Blind}{Up}
+sc07B &amp; l::Send,{Blind}{Right}
+sc07B &amp; y::Send,{Blind}{Home}
+sc07B &amp; u::Send,{Blind}{PgDn}
+sc07B &amp; i::Send,{Blind}{PgUp}
+sc07B &amp; o::Send,{Blind}{End}
+sc07B &amp; x::
+  If GetKeyState(&quot;Shift&quot;,&quot;P&quot;)
+    Send,{Blind}{Backspace}
+  Else
+    Send,{Blind}{Delete}
+  Return
+</code></pre>
+</div><!-- "main" -->
+<div class="sidebar markdown-body">
+<!-- source: e235964656261627 -->
+<!-- timestamp: 2015-09-25 12:34:51 -->
+<h3 id="product">Product</h3>
+<ul>
+<li><a href="http://www.nyaos.org/">Nihongo Yet Another Open|Oses|OS/2 Shell</a>
+<ul>
+<li><a href="https://github.com/zetamatta/nyagos">Nihongo Yet Another GOing Shell</a></li>
+</ul>
+</li>
+<li><a href="http://wifky.nyaos.org">wifky!</a>
+<ul>
+<li><a href="https://github.com/zetamatta/markdowned_wifky">markdowned wifky</a></li>
+</ul>
+</li>
+</ul>
+<h3 id="repository">Repository</h3>
+<ul>
+<li><a href="https://github.com/zetamatta">GitHub</a></li>
+<li><a href="https://bitbucket.org/zetamatta/">Bitbucket</a></li>
+</ul>
+<h3 id="diary">Diary</h3>
+<!-- ((recent)) -->
+<ul>
+<li><a href="../d">1996-2015</a></li>
+</ul>
+</div><!-- "sidebar" -->
+</body></html>

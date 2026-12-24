@@ -1,0 +1,86 @@
+<!DOCTYPE html><html><head>
+<link rel="stylesheet" href="./default.css" />
+</head><body>
+<div class="main markdown-body">
+<!-- source: e2845616465627 -->
+<!-- timestamp: 2015-09-23 13:21:12 -->
+<p><a href="index.html">FrontPage</a> <a href="IndexPage.html">Index</a> <a href="RecentPage.html">Recent</a></p>
+<h1>Unlimited Black Works</h1><h2 id="20150926-1346">20150926_1346</h2>
+<!-- source: 2303135303932363f513334363 -->
+<!-- timestamp: 2015-09-26 13:47:21 -->
+<h3 id="%E3%83%AA%E3%83%A2%E3%83%BC%E3%83%88%E3%83%87%E3%82%B9%E3%82%AF%E3%83%88%E3%83%83%E3%83%97%E3%81%A7%E3%83%AD%E3%82%B0%E3%82%A4%E3%83%B3%E3%81%97%E3%81%9F%E6%99%82%E3%81%AF%E3%82%B9%E3%82%AB%E3%82%A4%E3%83%97%E3%82%92%E8%B5%B7%E5%8B%95%E3%81%97%E3%81%AA%E3%81%84">リモートデスクトップでログインした時はスカイプを起動しない</h3>
+<p>（１）msconfig を起動して、スタートアップに入っている SKYPE を無効にする。</p>
+<p>（２）以下のようなバッチファイルをどこかに置く</p>
+<pre><code class="language-ifnrdp_skype.cmd">if not &quot;%SESSIONNAME:~0,3%&quot; == &quot;RDP&quot; start &quot;SKYPE&quot; /D &quot;C:\Program Files (x86)\Skype&quot; &quot;C:\Program Files (x86)\Skype\Phone\Skype.exe&quot;
+</code></pre>
+<p>（３）スタートアップに上のバッチを登録する</p>
+<p>####＜以下余談＞</p>
+<p>自分はコマンドラインからスタートアップにファイルを登録するバッチを持っているので、それを使うだけ</p>
+<pre><code>startup.cmd ifnrdp_skype.cmd
+</code></pre>
+<p>####「スタートアップ」にショートカットを作成するバッチ</p>
+<pre><code class="language-startup.cmd">cscript //nologo /E:JScript &quot;%~dp0sendto.cmd&quot; Startup %*
+exit /b 0
+</code></pre>
+<ul>
+<li>第一引数のファイルのショートカットを「スタートアップ」に作成する</li>
+<li>引数なしで起動すると、エクスプローラで「スタートアップ」のフォルダーを開いてくれる</li>
+</ul>
+<h4 id="%E4%B8%8B%E8%AB%8B%E3%81%91jscript">下請けJScript</h4>
+<ul>
+<li>単品でバッチとして使用すると「送る」メニューにファイルのショートカットに作成する</li>
+<li>こちらも引数なしで起動すると、「送る」メニューのフォルダーを開いてくれる</li>
+</ul>
+<pre><code class="language-sendto.cmd">@if (0) == (0) echo off
+cscript //nologo /E:JScript &quot;%~f0&quot; Sendto %*
+exit /b 0
+@end
+var objShell = new ActiveXObject(&quot;WScript.Shell&quot;);
+var sendto = objShell.SpecialFolders(WScript.Arguments.Item(0))
+if( WScript.Arguments.length &lt;= 1 ){
+    var shellApp=new ActiveXObject(&quot;Shell.Application&quot;);
+    shellApp.ShellExecute(sendto,&quot;&quot;,&quot;&quot;,&quot;open&quot;);
+    WScript.Quit(0);
+}
+var fsObj = new ActiveXObject(&quot;Scripting.FileSystemObject&quot;);
+
+for(var i=1 ; i &lt; WScript.Arguments.length ; i++ ){
+    var itm = WScript.Arguments.Item(i);
+    var src = fsObj.GetAbsolutePathName(itm);
+    var dst = fsObj.BuildPath(sendto,fsObj.GetFileName(itm) + &quot;.lnk&quot;);
+    WScript.Echo(&quot;    &quot; + src + &quot;\n--&gt; &quot; + dst);
+    var shortcut = objShell.CreateShortcut(dst);
+    shortcut.TargetPath = src;
+    shortcut.Save();
+}
+// vim:set ft=javascript:
+</code></pre>
+</div><!-- "main" -->
+<div class="sidebar markdown-body">
+<!-- source: e235964656261627 -->
+<!-- timestamp: 2015-09-25 12:34:51 -->
+<h3 id="product">Product</h3>
+<ul>
+<li><a href="http://www.nyaos.org/">Nihongo Yet Another Open|Oses|OS/2 Shell</a>
+<ul>
+<li><a href="https://github.com/zetamatta/nyagos">Nihongo Yet Another GOing Shell</a></li>
+</ul>
+</li>
+<li><a href="http://wifky.nyaos.org">wifky!</a>
+<ul>
+<li><a href="https://github.com/zetamatta/markdowned_wifky">markdowned wifky</a></li>
+</ul>
+</li>
+</ul>
+<h3 id="repository">Repository</h3>
+<ul>
+<li><a href="https://github.com/zetamatta">GitHub</a></li>
+<li><a href="https://bitbucket.org/zetamatta/">Bitbucket</a></li>
+</ul>
+<h3 id="diary">Diary</h3>
+<!-- ((recent)) -->
+<ul>
+<li><a href="../d">1996-2015</a></li>
+</ul>
+</div><!-- "sidebar" -->
+</body></html>

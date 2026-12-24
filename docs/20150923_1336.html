@@ -1,0 +1,65 @@
+<!DOCTYPE html><html><head>
+<link rel="stylesheet" href="./default.css" />
+</head><body>
+<div class="main markdown-body">
+<!-- source: e2845616465627 -->
+<!-- timestamp: 2015-09-23 13:21:12 -->
+<p><a href="index.html">FrontPage</a> <a href="IndexPage.html">Index</a> <a href="RecentPage.html">Recent</a></p>
+<h1>Unlimited Black Works</h1><h2 id="20150923-1336">20150923_1336</h2>
+<!-- source: 2303135303932333f513333363 -->
+<!-- timestamp: 2015-09-23 15:13:05 -->
+<h3 id="wifky%E9%96%A2%E9%80%A3">wifky関連</h3>
+<h4 id="wifkynyaosorghttpwifkynyaosorg-%E3%81%AE%E4%BB%B6"><a href="http://wifky.nyaos.org">wifky.nyaos.org</a> の件</h4>
+<p><a href="http://wifky.osdn.jp">http://wifky.osdn.jp</a> (旧 <a href="http://wifky.sourceforge.jp">http://wifky.sourceforge.jp</a> )が forbidden になっていたのは、
+練習用ページが SPAM で荒らされていたためなんですが、
+新たに対策を「追加」するのも面倒（一応、他のページはNGワードフィルターが入ってた）なので、
+練習用ページだけ削除して、http://wifky.nyaos.org に移転しました。</p>
+<h4 id="markdowned-wifkyhttpsgithubcomzetamattamarkdowned-wifky"><a href="https://github.com/zetamatta/markdowned_wifky">markdowned_wifky</a></h4>
+<p>最近、Qiita とか Github とか markdown で書くサイトが増えていて、そちらに慣れてきたんですが、
+そうすると wifky で書くとき独自文法で結構とまどいます。</p>
+<p>というわけで、wifky を改造した、<a href="https://github.com/zetamatta/markdowned_wifky">markdowned_wifky</a>
+というのをでっちあげ中です。まだ、現在進行中で、文法の入れ替えはまだ途中です。
+とはいえ、凝ったことさえしなければ使えなくもないので、ひさしぶりに「にっき」に使いながら、
+直してゆく予定です。</p>
+<p>一応、Github で公開してますが、wifky本家みたいにサイト設けてサポートとかする気はあんまりありません。
+というか wifky本家も停止状態ですが。</p>
+<h3 id="nyagoshttpgithubcomzetamattanyagos%E9%96%A2%E9%80%A3"><a href="http://github.com/zetamatta/nyagos">nyagos</a>関連</h3>
+<p>そろそろ完成かと思いきや、panic 事例が多発。
+どうやら、パイプラインで複数の goroutine から Lua の１インスタンスを使っていたために、
+スレッドセーフでない Lua がふっとんでいるようです（原因はそれだけでもないのですが）。</p>
+<p>とりあえず、</p>
+<ul>
+<li>パイプラインで二つ目以降のコマンド</li>
+<li>バックグラウンドで動作するコマンド</li>
+<li>以上二つから間接的に呼ばれるコマンド</li>
+</ul>
+<p>からは Lua を使えないようにする（エラーにする）という対処を行って、今様子見です。</p>
+</div><!-- "main" -->
+<div class="sidebar markdown-body">
+<!-- source: e235964656261627 -->
+<!-- timestamp: 2015-09-25 12:34:51 -->
+<h3 id="product">Product</h3>
+<ul>
+<li><a href="http://www.nyaos.org/">Nihongo Yet Another Open|Oses|OS/2 Shell</a>
+<ul>
+<li><a href="https://github.com/zetamatta/nyagos">Nihongo Yet Another GOing Shell</a></li>
+</ul>
+</li>
+<li><a href="http://wifky.nyaos.org">wifky!</a>
+<ul>
+<li><a href="https://github.com/zetamatta/markdowned_wifky">markdowned wifky</a></li>
+</ul>
+</li>
+</ul>
+<h3 id="repository">Repository</h3>
+<ul>
+<li><a href="https://github.com/zetamatta">GitHub</a></li>
+<li><a href="https://bitbucket.org/zetamatta/">Bitbucket</a></li>
+</ul>
+<h3 id="diary">Diary</h3>
+<!-- ((recent)) -->
+<ul>
+<li><a href="../d">1996-2015</a></li>
+</ul>
+</div><!-- "sidebar" -->
+</body></html>

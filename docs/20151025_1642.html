@@ -1,0 +1,99 @@
+<!DOCTYPE html><html><head>
+<link rel="stylesheet" href="./default.css" />
+</head><body>
+<div class="main markdown-body">
+<!-- source: e2845616465627 -->
+<!-- timestamp: 2015-09-23 13:21:12 -->
+<p><a href="index.html">FrontPage</a> <a href="IndexPage.html">Index</a> <a href="RecentPage.html">Recent</a></p>
+<h1>Unlimited Black Works</h1><h2 id="20151025-1642">20151025_1642</h2>
+<!-- source: 2303135313032353f513634323 -->
+<!-- timestamp: 2015-10-25 17:30:02 -->
+<h3 id="nyagos-%E3%81%AE%E3%82%AF%E3%83%A9%E3%83%83%E3%82%B7%E3%83%A5%E5%95%8F%E9%A1%8C">nyagos のクラッシュ問題</h3>
+<p>nyagos はパイプライン上での平行動作を goroutine で行っていますが、
+各 goroutine 上から同じ Lua インスタンスを参照しているため、
+lua53.dll 側でクラッシュが発生するという問題がありました。</p>
+<p>対応案として</p>
+<ul>
+<li>goroutine ごとに、別の Lua インスタンスを作成する</li>
+<li>別の言語処理系を使う</li>
+<li>nyaos-3000 のように、シェルそのものの機能を強化する</li>
+</ul>
+<p>などを考えました。</p>
+<p>最初の Lua インスタンスで設定されたデータを、
+別の Lua インスタンスで参照するには、
+Lua インスタンスをクローンが必要ですが、
+現状、そのような API はなく、自前でコピーが必要です。</p>
+<p>が、すべての変数・関数のコピーを nyagos.exe 側でパイプラインを作るたびに
+毎回行うのはコストがかかります。
+そこでテーブル <code>nyagos</code> 以下すべてを Lua の静的テーブルではなく、
+メンバーを Go 側で管理する動的テーブルにします。</p>
+<p>これにより、１個のメンバーの出し入れについては若干コスト高になるものの、
+goroutine を立ち上がる際にかかるコストは減ります。</p>
+<p>ところが… nyagos.alias 以下についても同様なアプローチを行った時、
+新たにクラッシュする問題が発生してしまいました。
+Lua の関数については、関数のアドレスをそのままコピーしても動作しません。
+そこで nyagos.alias に関数を代入する際に、関数定義のバイナリダンプを
+<a href="http://www.lua.org/manual/5.3/manual.html#lua_dump">lua_dump</a>で取得して、Go側のマップに保存し、
+nyagos.alias を参照する際に、そのバイナリダンプを
+<a href="http://www.lua.org/manual/5.3/manual.html#lua_load">lua_load</a> で新インスタンスにロードするようにしました。</p>
+<p>が、なぜか、ロードの際に panic が発生します。</p>
+<p>この関数のバイナリダンプとロードの仕組みは、もともとはファイルに保存するための
+仕組みなので、根本的に使い方がおかしいとは思えないのですが、
+なかなか原因が分かりませんでした。</p>
+<p>やむをえず、(2),(3) のアプローチをしばらく検討していましたが、
+新たなカスタマイズ方法を新設するわけですから、
+そう簡単に進捗はありません。</p>
+<p>そのまま、決定打のないまま、2,3週間ほど、マインクラフトで遊んでウダウダしていました。</p>
+<hr>
+<p>nyagos の開発は 64bit 版をリリースしてからは、基本 64bit 環境で行っていました。
+今日、ふと、32bit環境でビルドしてみたところ、panic せず、正常動作するではないですか。</p>
+<p>ということは、手法そのものは間違っていないことになります。
+また、nyagos 側では Lua に渡すポインタ幅は uintptr を使っているため、環境の bit に依存しないはずです
+（が、一応見直しました）</p>
+<p>ということは lua_load 側に何らかの問題がありそうです。ですが、</p>
+<ul>
+<li>lua 5.3.1 の更新履歴にもそのような修正はない</li>
+<li>さくっとググってみたところでは、特に不具合の情報はない</li>
+<li>ソースは全てを知っている… <strong>そんなのすぐわかるかい！</strong></li>
+</ul>
+<p>これは 64bit 版を放棄するしかないか、いや、それは何か本末転倒のような気がする…
+と思いながら、Lua のマニュアルを見ていたところ、
+<a href="http://www.lua.org/manual/5.3/manual.html#luaL_loadbufferx">luaL_loadbufferx</a>
+という関数が目に入りました。</p>
+<p>通常、lua_load はバイナリダンプをロードするのに、コールバック関数を呼び出します。
+luaL_loadbuffer* は、コールバックではなく、バイナリダンプのアドレスとサイズを直接与えることができる
+（標準の）ツール関数です。</p>
+<p>こちらを使ってみたところ、ビンゴでした。64bit版でも panic が発生しません。</p>
+<hr>
+<p>というわけで、ようやく作業再開です。が、マインクラフトにうつつをぬかしている間に
+どこまでやったかわからなくなってしまいました。
+これはこれで困ったものですが、まぁ、何とかなるでしょう。</p>
+</div><!-- "main" -->
+<div class="sidebar markdown-body">
+<!-- source: e235964656261627 -->
+<!-- timestamp: 2015-09-25 12:34:51 -->
+<h3 id="product">Product</h3>
+<ul>
+<li><a href="http://www.nyaos.org/">Nihongo Yet Another Open|Oses|OS/2 Shell</a>
+<ul>
+<li><a href="https://github.com/zetamatta/nyagos">Nihongo Yet Another GOing Shell</a></li>
+</ul>
+</li>
+<li><a href="http://wifky.nyaos.org">wifky!</a>
+<ul>
+<li><a href="https://github.com/zetamatta/markdowned_wifky">markdowned wifky</a></li>
+</ul>
+</li>
+</ul>
+<h3 id="repository">Repository</h3>
+<ul>
+<li><a href="https://github.com/zetamatta">GitHub</a></li>
+<li><a href="https://bitbucket.org/zetamatta/">Bitbucket</a></li>
+</ul>
+<h3 id="diary">Diary</h3>
+<!-- ((recent)) -->
+<ul>
+<li><a href="../d">1996-2015</a></li>
+</ul>
+</div><!-- "sidebar" -->
+</body></html>

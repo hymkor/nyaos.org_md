@@ -1,0 +1,116 @@
+<!DOCTYPE html><html><head>
+<link rel="stylesheet" href="./default.css" />
+</head><body>
+<div class="main markdown-body">
+<!-- source: e2845616465627 -->
+<!-- timestamp: 2015-09-23 13:21:12 -->
+<p><a href="index.html">FrontPage</a> <a href="IndexPage.html">Index</a> <a href="RecentPage.html">Recent</a></p>
+<h1>Unlimited Black Works</h1><h2 id="20151009-1404">20151009_1404</h2>
+<!-- source: 2303135313030393f513430343 -->
+<!-- timestamp: 2015-10-09 14:11:18 -->
+<h3 id="mklink-%E3%82%92-unix-%E9%A2%A8%E3%81%AB%E3%81%99%E3%82%8B%E3%83%A9%E3%83%83%E3%83%91%E3%83%BC%E3%83%90%E3%83%83%E3%83%81">mklink を UNIX 風にするラッパーバッチ</h3>
+<p>ハードリンク・シンボリックリンクを作る mklink を UNIX 風にするラッパー</p>
+<pre><code>$ ln.cmd [-s] SOURCE DESTINATION
+</code></pre>
+<ul>
+<li>「<code>-s</code>」 を付けないと、ハードリンク(ファイル) or ジャンクション(ディレクトリ)</li>
+<li>「<code>-s</code>」 を付けると、シンボリックリンク(UAC昇格のと合わせがあるよ)</li>
+</ul>
+<h4 id="lncmd"><code>ln.cmd</code></h4>
+<pre><code>@if (0) == (0) echo off
+SETLOCAL ENABLEDELAYEDEXPANSION
+set &quot;ARGV=&quot;
+for %%I in (%*) do set ARGV=!ARGV! &quot;%%~I&quot;
+cscript //nologo /E:JScript &quot;%~f0&quot; %ARGV%
+endlocal
+exit /b %ERRORLEVEL%
+@end
+var args = WScript.Arguments
+
+if( args.length &lt; 2 ){
+    WScript.Echo(&quot;Usage: ln.cmd [-s] SOURCEFILE(s) TARGET&quot;);
+    WScript.Quit(1);
+}
+
+var fsObj = new ActiveXObject(&quot;Scripting.FileSystemObject&quot;);
+var start = 0;
+var symbolic = false;
+if( args.Item(0) == &quot;-s&quot; ){
+    symbolic = true;
+    ++start;
+}
+var src = [];
+for(var i=start ; i &lt; args.length-1 ; i++ ){
+    src.push( fsObj.GetAbsolutePathName(args.Item(start+i)) );
+}
+var dst = fsObj.GetAbsolutePathName(args.Item(args.length-1));
+
+function makeparam(src1,dst1){
+    var result=&quot;&quot;;
+    if( fsObj.FolderExists(dst1) ){
+        result = '&quot;' + fsObj.BuildPath(dst1,fsObj.GetFileName(src1)) + '&quot; ';
+    }else{
+        result = '&quot;' + dst1 + '&quot; ';
+    }
+    result += '&quot;' + src1 + '&quot; ';
+    return result;
+}
+
+var param=&quot;/c &quot;;
+if( symbolic ){
+    for(var i=0 ; i &lt; src.length ; i++ ){
+        if( i &gt; 0 ){
+            param += &quot;&amp; &quot;;
+        }
+        param += (fsObj.FolderExists(src[i]) ? &quot;mklink /D &quot; : &quot;mklink &quot;);
+        param += makeparam(src[i],dst);
+    }
+    var shellApp = new ActiveXObject(&quot;Shell.Application&quot;);
+    shellApp.ShellExecute(&quot;cmd.exe&quot;,param,&quot;&quot;,&quot;runas&quot;);
+}else{
+    for(var i=0 ; i &lt; src.length ; i++ ){
+        if( i &gt; 0 ){
+            param += &quot;&amp; &quot;;
+        }
+        param += (fsObj.FolderExists(src[i]) ? &quot;mklink /J &quot; : &quot;mklink /H &quot;);
+        param += makeparam(src[i],dst);
+    }
+    var wshell = new ActiveXObject(&quot;WScript.Shell&quot;);
+    var oExec = wshell.Exec(&quot;cmd.exe &quot; + param);
+    while( oExec.Status == 0 ){
+        WScript.Sleep(100);
+    }
+}
+WScript.Echo(&quot;cmd.exe &quot; + param);
+WScript.Quit(0);
+// vim:set ft=JavaScript:
+</code></pre>
+</div><!-- "main" -->
+<div class="sidebar markdown-body">
+<!-- source: e235964656261627 -->
+<!-- timestamp: 2015-09-25 12:34:51 -->
+<h3 id="product">Product</h3>
+<ul>
+<li><a href="http://www.nyaos.org/">Nihongo Yet Another Open|Oses|OS/2 Shell</a>
+<ul>
+<li><a href="https://github.com/zetamatta/nyagos">Nihongo Yet Another GOing Shell</a></li>
+</ul>
+</li>
+<li><a href="http://wifky.nyaos.org">wifky!</a>
+<ul>
+<li><a href="https://github.com/zetamatta/markdowned_wifky">markdowned wifky</a></li>
+</ul>
+</li>
+</ul>
+<h3 id="repository">Repository</h3>
+<ul>
+<li><a href="https://github.com/zetamatta">GitHub</a></li>
+<li><a href="https://bitbucket.org/zetamatta/">Bitbucket</a></li>
+</ul>
+<h3 id="diary">Diary</h3>
+<!-- ((recent)) -->
+<ul>
+<li><a href="../d">1996-2015</a></li>
+</ul>
+</div><!-- "sidebar" -->
+</body></html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html><html><head>
+<link rel="stylesheet" href="./default.css" />
+</head><body>
+<div class="main markdown-body">
+<!-- source: e2845616465627 -->
+<!-- timestamp: 2015-09-23 13:21:12 -->
+<p><a href="index.html">FrontPage</a> <a href="IndexPage.html">Index</a> <a href="RecentPage.html">Recent</a></p>
+<h1>Unlimited Black Works</h1><h2 id="20151007-1838">20151007_1838</h2>
+<!-- source: 2303135313030373f513833383 -->
+<!-- timestamp: 2015-10-09 23:10:12 -->
+<h3 id="git-rebase-%E3%81%8C%E9%80%94%E4%B8%AD%E3%81%A7%E5%A4%B1%E6%95%97%E3%81%97%E3%81%9F%E3%81%8C%E3%80%81%E9%9D%A2%E5%80%92%E3%81%AA%E3%81%AE%E3%81%A7%E3%80%81rebase-%E3%81%9D%E3%81%AE%E3%82%82%E3%81%AE%E3%82%92%E3%81%AA%E3%81%8B%E3%81%A3%E3%81%9F%E3%81%93%E3%81%A8%E3%81%AB%E3%81%97%E3%81%9F%E3%81%84%E3%81%A8%E3%81%8D%E3%83%BC">git rebase が途中で失敗したが、面倒なので、rebase そのものをなかったことにしたいときー</h3>
+<ul>
+<li><a href="http://tobysoft.net/wiki/index.php?git%2Fgit%20rebase%A4%F2%B8%B5%A4%CB%CC%E1%A4%B9%CA%FD%CB%A1">git/git rebaseを元に戻す方法</a></li>
+</ul>
+<pre><code>$ git rebase --abort
+$ git reset --hard ORIG_HEAD
+</code></pre>
+<h3 id="vc%E3%81%A7%E3%80%8Cerror--please-use-the-md-switch-for--afxdll-builds%E3%80%8D%E3%81%8C%E5%87%BA%E3%81%A6%E5%9B%B0%E3%82%8B">VC++で「<code>#error : Please use the /MD switch for _AFXDLL builds</code>」が出て困る</h3>
+<ul>
+<li><a href="http://www.g-ishihara.com/mfc_ge_01.htm">MFCをスタティックリンクしたときに出るエラー</a></li>
+</ul>
+<blockquote>
+<p>これを直すには、プロジェクト設定の「C/C++」「リンカ」「リソース」タブの「コマンドライン」を順に見ていって、&quot;_AFXDLL&quot;が追加されていないか確認します。追加されていたら、&quot;プリプロセッサの定義&quot;から&quot;_AFXDLL&quot;を削除します</p>
+</blockquote>
+<blockquote>
+<p>ソースファイル単位の定義追加がされている可能性があります。これはプロジェクトファイルを直接テキストエディタで開いて調べてみます。拡張子&quot;.vcproj&quot;のファイルをテキストエディタで開くと、ソースファイルごとのオプション設定が記述してあるのがわかります。</p>
+<p>ここで、<Files>セクションの中で<Tool>の中にある、&quot;PreprocessorDefinitions&quot;というのが、ソースファイルごとの定義追加になります。ここに&quot;_AFXDLL&quot;が記述してあるときは、これをすべて削除します。これでビルド時に&quot;_AFXDLL&quot;が定義されなくなるはずです</p>
+</blockquote>
+<p>→ そんなものはなかった(VisualStudio2010)</p>
+<ul>
+<li><a href="http://blog.livedoor.jp/blackwingcat/archives/1886685.html">VC++2013 の MFC プロジェクトが単純アプリもコンパイルできない件 - Windows 2000 Blog</a></li>
+</ul>
+<blockquote>
+<p>プリプロセッサの無視に _AFXDLLを放り込んだら通ったでござる…。</p>
+</blockquote>
+<p>→ 通らぬ</p>
+<p>結局、MFC を static link したら、消えた</p>
+</div><!-- "main" -->
+<div class="sidebar markdown-body">
+<!-- source: e235964656261627 -->
+<!-- timestamp: 2015-09-25 12:34:51 -->
+<h3 id="product">Product</h3>
+<ul>
+<li><a href="http://www.nyaos.org/">Nihongo Yet Another Open|Oses|OS/2 Shell</a>
+<ul>
+<li><a href="https://github.com/zetamatta/nyagos">Nihongo Yet Another GOing Shell</a></li>
+</ul>
+</li>
+<li><a href="http://wifky.nyaos.org">wifky!</a>
+<ul>
+<li><a href="https://github.com/zetamatta/markdowned_wifky">markdowned wifky</a></li>
+</ul>
+</li>
+</ul>
+<h3 id="repository">Repository</h3>
+<ul>
+<li><a href="https://github.com/zetamatta">GitHub</a></li>
+<li><a href="https://bitbucket.org/zetamatta/">Bitbucket</a></li>
+</ul>
+<h3 id="diary">Diary</h3>
+<!-- ((recent)) -->
+<ul>
+<li><a href="../d">1996-2015</a></li>
+</ul>
+</div><!-- "sidebar" -->
+</body></html>

@@ -1,0 +1,253 @@
+<!DOCTYPE html><html><head>
+<link rel="stylesheet" href="./default.css" />
+</head><body>
+<div class="main markdown-body">
+<!-- source: e2845616465627 -->
+<!-- timestamp: 2015-09-23 13:21:12 -->
+<p><a href="index.html">FrontPage</a> <a href="IndexPage.html">Index</a> <a href="RecentPage.html">Recent</a></p>
+<h1>Unlimited Black Works</h1><h2 id="20151119-%E7%82%B9%E6%BB%85%E5%9B%9E%E8%B7%AF">20151119_点滅回路</h2>
+<!-- source: 2303135313131393f57e289b6ebb585eb9e98e7bfa -->
+<!-- timestamp: 2015-11-20 00:04:17 -->
+<h3 id="%E3%83%9E%E3%82%A4%E3%83%B3%E3%82%AF%E3%83%A9%E3%83%95%E3%83%88%E7%82%B9%E6%BB%85%E5%9B%9E%E8%B7%AF">マインクラフト点滅回路</h3>
+<!-- ((ref "2015-11-19_21.21.59.png")) -->
+<ul>
+<li>設置の際、手前の方が稼働レバー側になる</li>
+<li>リピーターのレバーの方が In 。固定側が Out。Out 側への信号は In 側より少し遅れる</li>
+<li>レッドストーントーチは設置した「ブロック」に入力が入ると Off になる</li>
+</ul>
+<h4 id="%E7%AF%80%E7%B4%84%E3%83%90%E3%83%BC%E3%82%B8%E3%83%A7%E3%83%B3">節約バージョン</h4>
+<!-- ((ref "2015-11-20_00.01.07.png")) -->
+<h2 id="20151103-1456">20151103_1456</h2>
+<!-- source: 2303135313130333f513435363 -->
+<!-- timestamp: 2015-11-03 18:38:29 -->
+<h3 id="visualstudio-2010-%E3%81%AE-c-%E3%81%A7-foreach-%E3%83%A2%E3%83%89%E3%82%AD%E3%82%92%E4%BD%BF%E3%81%86">VisualStudio 2010 の C++ で foreach モドキを使う</h3>
+<p>auto が使えるからね</p>
+<pre><code>###include &lt;vector&gt;
+###include &lt;iostream&gt;
+
+###define FOREACH(i,t) for(auto i=(t).begin() ; i != (t).end() ; i++ )
+
+int main()
+{
+    std::vector&lt;int&gt; table;
+
+    table.push_back(1);
+    table.push_back(2);
+
+    FOREACH(i,table){
+        std::cout &lt;&lt; *i &lt;&lt; &quot;\n&quot;;
+    }
+    return 0;
+}
+</code></pre>
+<p>g++ の場合は、コンパイルオプションで -std=c++11 などが必要（<a href="http://blog.livedoor.jp/xaicron/archives/54441581.html">参考</a>）</p>
+<pre><code>g++ -std=c++11 foo.cpp 
+</code></pre>
+<p>しかし、でかくなるなぁ</p>
+<pre><code>$ ls -l a.exe
+-rwx  2735656 2015-11-03 14:53 a.exe*
+</code></pre>
+<h4 id="%E8%BF%BD%E8%A8%98">追記</h4>
+<p>foreach 自体はダメだけど、VC++ では、こういうのがいけるらしい
+（<a href="http://faithandbrave.hateblo.jp/entry/20070807/1186499965">ソース</a>）</p>
+<pre><code>###include &quot;stdafx.h&quot;
+###include &lt;vector&gt;
+###include &lt;iostream&gt;
+
+
+int _tmain(int argc, _TCHAR* argv[])
+{
+	std::vector&lt;int&gt; list;
+
+	list.push_back(1);
+	list.push_back(2);
+
+	for each(int i in list){
+		std::cout &lt;&lt; i &lt;&lt; std::endl;
+	}
+	return 0;
+}
+</code></pre>
+<p>g++ ではダメっぽいので、独自拡張になるのかな</p>
+<h2 id="20151025-1642">20151025_1642</h2>
+<!-- source: 2303135313032353f513634323 -->
+<!-- timestamp: 2015-10-25 17:30:02 -->
+<h3 id="nyagos-%E3%81%AE%E3%82%AF%E3%83%A9%E3%83%83%E3%82%B7%E3%83%A5%E5%95%8F%E9%A1%8C">nyagos のクラッシュ問題</h3>
+<p>nyagos はパイプライン上での平行動作を goroutine で行っていますが、
+各 goroutine 上から同じ Lua インスタンスを参照しているため、
+lua53.dll 側でクラッシュが発生するという問題がありました。</p>
+<p>対応案として</p>
+<ul>
+<li>goroutine ごとに、別の Lua インスタンスを作成する</li>
+<li>別の言語処理系を使う</li>
+<li>nyaos-3000 のように、シェルそのものの機能を強化する</li>
+</ul>
+<p>などを考えました。</p>
+<p>最初の Lua インスタンスで設定されたデータを、
+別の Lua インスタンスで参照するには、
+Lua インスタンスをクローンが必要ですが、
+現状、そのような API はなく、自前でコピーが必要です。</p>
+<p>が、すべての変数・関数のコピーを nyagos.exe 側でパイプラインを作るたびに
+毎回行うのはコストがかかります。
+そこでテーブル <code>nyagos</code> 以下すべてを Lua の静的テーブルではなく、
+メンバーを Go 側で管理する動的テーブルにします。</p>
+<p>これにより、１個のメンバーの出し入れについては若干コスト高になるものの、
+goroutine を立ち上がる際にかかるコストは減ります。</p>
+<p>ところが… nyagos.alias 以下についても同様なアプローチを行った時、
+新たにクラッシュする問題が発生してしまいました。
+Lua の関数については、関数のアドレスをそのままコピーしても動作しません。
+そこで nyagos.alias に関数を代入する際に、関数定義のバイナリダンプを
+<a href="http://www.lua.org/manual/5.3/manual.html#lua_dump">lua_dump</a>で取得して、Go側のマップに保存し、
+nyagos.alias を参照する際に、そのバイナリダンプを
+<a href="http://www.lua.org/manual/5.3/manual.html#lua_load">lua_load</a> で新インスタンスにロードするようにしました。</p>
+<p>が、なぜか、ロードの際に panic が発生します。</p>
+<p>この関数のバイナリダンプとロードの仕組みは、もともとはファイルに保存するための
+仕組みなので、根本的に使い方がおかしいとは思えないのですが、
+なかなか原因が分かりませんでした。</p>
+<p>やむをえず、(2),(3) のアプローチをしばらく検討していましたが、
+新たなカスタマイズ方法を新設するわけですから、
+そう簡単に進捗はありません。</p>
+<p>そのまま、決定打のないまま、2,3週間ほど、マインクラフトで遊んでウダウダしていました。</p>
+<hr>
+<p>nyagos の開発は 64bit 版をリリースしてからは、基本 64bit 環境で行っていました。
+今日、ふと、32bit環境でビルドしてみたところ、panic せず、正常動作するではないですか。</p>
+<p>ということは、手法そのものは間違っていないことになります。
+また、nyagos 側では Lua に渡すポインタ幅は uintptr を使っているため、環境の bit に依存しないはずです
+（が、一応見直しました）</p>
+<p>ということは lua_load 側に何らかの問題がありそうです。ですが、</p>
+<ul>
+<li>lua 5.3.1 の更新履歴にもそのような修正はない</li>
+<li>さくっとググってみたところでは、特に不具合の情報はない</li>
+<li>ソースは全てを知っている… <strong>そんなのすぐわかるかい！</strong></li>
+</ul>
+<p>これは 64bit 版を放棄するしかないか、いや、それは何か本末転倒のような気がする…
+と思いながら、Lua のマニュアルを見ていたところ、
+<a href="http://www.lua.org/manual/5.3/manual.html#luaL_loadbufferx">luaL_loadbufferx</a>
+という関数が目に入りました。</p>
+<p>通常、lua_load はバイナリダンプをロードするのに、コールバック関数を呼び出します。
+luaL_loadbuffer* は、コールバックではなく、バイナリダンプのアドレスとサイズを直接与えることができる
+（標準の）ツール関数です。</p>
+<p>こちらを使ってみたところ、ビンゴでした。64bit版でも panic が発生しません。</p>
+<hr>
+<p>というわけで、ようやく作業再開です。が、マインクラフトにうつつをぬかしている間に
+どこまでやったかわからなくなってしまいました。
+これはこれで困ったものですが、まぁ、何とかなるでしょう。</p>
+<h2 id="20151014-1145">20151014_1145</h2>
+<!-- source: 2303135313031343f513134353 -->
+<!-- timestamp: 2015-10-14 11:47:18 -->
+<h3 id="autocad-%E3%83%97%E3%83%AD%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E3%82%92%E4%BD%9C%E6%88%90%E3%81%99%E3%82%8B">[AutoCad] プロファイルを作成する</h3>
+<ul>
+<li>コマンドラインから「option」→ ダイアログが開く</li>
+<li>プロファイルタブを選択</li>
+<li>リストに追加</li>
+</ul>
+<p>これで多分現在の設定が新規プロファイルになるはず</p>
+<h2 id="20151009-1404">20151009_1404</h2>
+<!-- source: 2303135313030393f513430343 -->
+<!-- timestamp: 2015-10-09 14:11:18 -->
+<h3 id="mklink-%E3%82%92-unix-%E9%A2%A8%E3%81%AB%E3%81%99%E3%82%8B%E3%83%A9%E3%83%83%E3%83%91%E3%83%BC%E3%83%90%E3%83%83%E3%83%81">mklink を UNIX 風にするラッパーバッチ</h3>
+<p>ハードリンク・シンボリックリンクを作る mklink を UNIX 風にするラッパー</p>
+<pre><code>$ ln.cmd [-s] SOURCE DESTINATION
+</code></pre>
+<ul>
+<li>「<code>-s</code>」 を付けないと、ハードリンク(ファイル) or ジャンクション(ディレクトリ)</li>
+<li>「<code>-s</code>」 を付けると、シンボリックリンク(UAC昇格のと合わせがあるよ)</li>
+</ul>
+<h4 id="lncmd"><code>ln.cmd</code></h4>
+<pre><code>@if (0) == (0) echo off
+SETLOCAL ENABLEDELAYEDEXPANSION
+set &quot;ARGV=&quot;
+for %%I in (%*) do set ARGV=!ARGV! &quot;%%~I&quot;
+cscript //nologo /E:JScript &quot;%~f0&quot; %ARGV%
+endlocal
+exit /b %ERRORLEVEL%
+@end
+var args = WScript.Arguments
+
+if( args.length &lt; 2 ){
+    WScript.Echo(&quot;Usage: ln.cmd [-s] SOURCEFILE(s) TARGET&quot;);
+    WScript.Quit(1);
+}
+
+var fsObj = new ActiveXObject(&quot;Scripting.FileSystemObject&quot;);
+var start = 0;
+var symbolic = false;
+if( args.Item(0) == &quot;-s&quot; ){
+    symbolic = true;
+    ++start;
+}
+var src = [];
+for(var i=start ; i &lt; args.length-1 ; i++ ){
+    src.push( fsObj.GetAbsolutePathName(args.Item(start+i)) );
+}
+var dst = fsObj.GetAbsolutePathName(args.Item(args.length-1));
+
+function makeparam(src1,dst1){
+    var result=&quot;&quot;;
+    if( fsObj.FolderExists(dst1) ){
+        result = '&quot;' + fsObj.BuildPath(dst1,fsObj.GetFileName(src1)) + '&quot; ';
+    }else{
+        result = '&quot;' + dst1 + '&quot; ';
+    }
+    result += '&quot;' + src1 + '&quot; ';
+    return result;
+}
+
+var param=&quot;/c &quot;;
+if( symbolic ){
+    for(var i=0 ; i &lt; src.length ; i++ ){
+        if( i &gt; 0 ){
+            param += &quot;&amp; &quot;;
+        }
+        param += (fsObj.FolderExists(src[i]) ? &quot;mklink /D &quot; : &quot;mklink &quot;);
+        param += makeparam(src[i],dst);
+    }
+    var shellApp = new ActiveXObject(&quot;Shell.Application&quot;);
+    shellApp.ShellExecute(&quot;cmd.exe&quot;,param,&quot;&quot;,&quot;runas&quot;);
+}else{
+    for(var i=0 ; i &lt; src.length ; i++ ){
+        if( i &gt; 0 ){
+            param += &quot;&amp; &quot;;
+        }
+        param += (fsObj.FolderExists(src[i]) ? &quot;mklink /J &quot; : &quot;mklink /H &quot;);
+        param += makeparam(src[i],dst);
+    }
+    var wshell = new ActiveXObject(&quot;WScript.Shell&quot;);
+    var oExec = wshell.Exec(&quot;cmd.exe &quot; + param);
+    while( oExec.Status == 0 ){
+        WScript.Sleep(100);
+    }
+}
+WScript.Echo(&quot;cmd.exe &quot; + param);
+WScript.Quit(0);
+// vim:set ft=JavaScript:
+</code></pre>
+</div><!-- "main" -->
+<div class="sidebar markdown-body">
+<!-- source: e235964656261627 -->
+<!-- timestamp: 2015-09-25 12:34:51 -->
+<h3 id="product">Product</h3>
+<ul>
+<li><a href="http://www.nyaos.org/">Nihongo Yet Another Open|Oses|OS/2 Shell</a>
+<ul>
+<li><a href="https://github.com/zetamatta/nyagos">Nihongo Yet Another GOing Shell</a></li>
+</ul>
+</li>
+<li><a href="http://wifky.nyaos.org">wifky!</a>
+<ul>
+<li><a href="https://github.com/zetamatta/markdowned_wifky">markdowned wifky</a></li>
+</ul>
+</li>
+</ul>
+<h3 id="repository">Repository</h3>
+<ul>
+<li><a href="https://github.com/zetamatta">GitHub</a></li>
+<li><a href="https://bitbucket.org/zetamatta/">Bitbucket</a></li>
+</ul>
+<h3 id="diary">Diary</h3>
+<!-- ((recent)) -->
+<ul>
+<li><a href="../d">1996-2015</a></li>
+</ul>
+</div><!-- "sidebar" -->
+</body></html>

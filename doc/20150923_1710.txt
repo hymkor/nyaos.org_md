@@ -1,0 +1,47 @@
+# AutoHotKey設定メモ
+
+- Chrome , Thunderbird , OneNote , Skype では Emacs バインドのカーソル移動
+   - 検索(C-f)と全て選択(C-a)が使えないと不便なので「無変換-f」と「無変換-a」で代用
+- 全てのアプリで「[autohotkey+無変換でどこでもvimライク](http://qiita.com/ebisu7/items/7c20180d0a3e1348883e)」を採用
+   - 無変換バインドは既存のバインドと衝突しないので
+
+スタートアップに
+
+```
+start "AUTOHOTKEY" "%~dp0AutoHotKey.exe" "%~dp0xfer.txt"
+```
+
+と書いたバッチファイルを登録。xfer.txt の内容は下記のとおり
+
+
+```
+#If WinActive("ahk_exe chrome.exe") or WinActive("ahk_exe thunderbird.exe") or WinActive(,"OneNote") or WinActive(,"Skype")
+^n::Send,{Down}
+^p::Send,{Up}
+^f::Send,{Right}
+^b::Send,{Left}
+^d::Send,{Del}
+^h::Send,{BackSpace}
+^m::Send,{Enter}
+^a::Send,{Home}
+^e::Send,{End}
+#IfWinActive 
+
+sc07B & f::Send,^f
+sc07B & a::Send,^a
+
+sc07B & h::Send,{Blind}{Left}
+sc07B & j::Send,{Blind}{Down}
+sc07B & k::Send,{Blind}{Up}
+sc07B & l::Send,{Blind}{Right}
+sc07B & y::Send,{Blind}{Home}
+sc07B & u::Send,{Blind}{PgDn}
+sc07B & i::Send,{Blind}{PgUp}
+sc07B & o::Send,{Blind}{End}
+sc07B & x::
+  If GetKeyState("Shift","P")
+    Send,{Blind}{Backspace}
+  Else
+    Send,{Blind}{Delete}
+  Return
+```
