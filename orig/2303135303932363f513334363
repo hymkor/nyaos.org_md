@@ -1,0 +1,61 @@
+# リモートデスクトップでログインした時はスカイプを起動しない
+
+
+（１）msconfig を起動して、スタートアップに入っている SKYPE を無効にする。
+
+（２）以下のようなバッチファイルをどこかに置く
+
+```ifnrdp_skype.cmd
+if not "%SESSIONNAME:~0,3%" == "RDP" start "SKYPE" /D "C:\Program Files (x86)\Skype" "C:\Program Files (x86)\Skype\Phone\Skype.exe"
+```
+
+（３）スタートアップに上のバッチを登録する
+
+##＜以下余談＞
+
+自分はコマンドラインからスタートアップにファイルを登録するバッチを持っているので、それを使うだけ
+
+```
+startup.cmd ifnrdp_skype.cmd
+```
+
+##「スタートアップ」にショートカットを作成するバッチ
+
+```startup.cmd
+cscript //nologo /E:JScript "%~dp0sendto.cmd" Startup %*
+exit /b 0
+```
+
+- 第一引数のファイルのショートカットを「スタートアップ」に作成する
+- 引数なしで起動すると、エクスプローラで「スタートアップ」のフォルダーを開いてくれる
+
+## 下請けJScript
+
+- 単品でバッチとして使用すると「送る」メニューにファイルのショートカットに作成する
+- こちらも引数なしで起動すると、「送る」メニューのフォルダーを開いてくれる
+
+```sendto.cmd
+@if (0) == (0) echo off
+cscript //nologo /E:JScript "%~f0" Sendto %*
+exit /b 0
+@end
+var objShell = new ActiveXObject("WScript.Shell");
+var sendto = objShell.SpecialFolders(WScript.Arguments.Item(0))
+if( WScript.Arguments.length <= 1 ){
+    var shellApp=new ActiveXObject("Shell.Application");
+    shellApp.ShellExecute(sendto,"","","open");
+    WScript.Quit(0);
+}
+var fsObj = new ActiveXObject("Scripting.FileSystemObject");
+
+for(var i=1 ; i < WScript.Arguments.length ; i++ ){
+    var itm = WScript.Arguments.Item(i);
+    var src = fsObj.GetAbsolutePathName(itm);
+    var dst = fsObj.BuildPath(sendto,fsObj.GetFileName(itm) + ".lnk");
+    WScript.Echo("    " + src + "\n--> " + dst);
+    var shortcut = objShell.CreateShortcut(dst);
+    shortcut.TargetPath = src;
+    shortcut.Save();
+}
+// vim:set ft=javascript:
+```
