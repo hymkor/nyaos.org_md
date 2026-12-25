@@ -18,7 +18,9 @@ NEWDIR=$(CURDIR)/newdoc
 
 doc:
 	wifky2fs -notitle -command-only -menubar "[FrontPage](README.md) [Index](IndexPage.md) [Recent](RecentPage.md)" -utc -frontpage-to-readme $(DATDIR) $(MDDIR)
+	stamp doc > $(TEMP)/s.txt
 	for %%I in (doc\*.md) do ( perl down.pl "%%~I" | sponge "%%~I" )
+	stamp < $(TEMP)/s.txt
 	joinarticles $(MDDIR)/2*.md > $(MDDIR)/README.md
 	indexpage -utc $(MDDIR) > $(MDDIR)/IndexPage.md
 	indexpage -utc -r $(MDDIR) > $(MDDIR)/RecentPage.md
