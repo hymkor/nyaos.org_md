@@ -47,4 +47,4 @@ span.tagnum{ font-size:70% ; color:#F00 }
 
 div.main img{ float:right }
 
-p { clear:both }
+p,h1,h2,h3 { clear:both }
